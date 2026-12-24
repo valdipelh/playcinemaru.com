@@ -1,0 +1,44 @@
+# --- Зависимости и сборка ---
+node_modules/
+dist/
+build/
+.astro/
+
+# --- Секреты, ключи, персональные данные ---
+.env
+.env.*
+*.env
+.ssh/
+id_rsa*
+id_ed25519*
+*.pem
+*.key
+*.ppk
+*.ovpn
+
+# --- Инфа о сервере, логи, приватные каталоги ---
+playcinema.ru/logs/
+playcinema.ru/private/
+playcinema.ru/stats/
+playcinema.ru/cgi-bin/
+playcinema.ru/document_errors/
+*.log
+
+# --- Скрипты с доступом к серверу и локальными путями ---
+site/deploy.sh
+scripts/extract_data.py
+
+# --- Локальные настройки редакторов (персональные пути) ---
+.claude/settings.local.json
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# --- Системные файлы ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Let's Encrypt ---
+.well-known/

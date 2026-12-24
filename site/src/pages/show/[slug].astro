@@ -1,0 +1,228 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { shows, SITE_NAME, SITE_URL, ruDecimal, showUrl, watchLinks } from '../../data';
+
+export function getStaticPaths() {
+  return shows.map((show) => ({
+    params: { slug: show.slug },
+    props: { show },
+  }));
+}
+
+const { show } = Astro.props;
+const kp = ruDecimal(show.kpRating);
+const imdb = ruDecimal(show.imdbRating);
+const links = watchLinks(show);
+
+const titleWithOrig = show.titleOriginal
+  ? `${show.title} (${show.titleOriginal})`
+  : show.title;
+const title = `${titleWithOrig} - Смотреть онлайн бесплатно в HD | ${SITE_NAME}`;
+
+const shortDesc = (show.description ?? '').slice(0, 150).trim();
+const description = `Смотрите "${show.title}"${show.titleOriginal ? ` (${show.titleOriginal})` : ''} онлайн бесплатно в HD качестве.${kp ? ` Рейтинг: КиноПоиск ${kp}${imdb ? `, IMDb ${imdb}` : ''}.` : ''} ${shortDesc}...`;
+
+const canonicalPath = showUrl(show.slug);
+
+// Как на старом сайте: всё помечено TVSeries
+const sameAs: string[] = [];
+if (show.kinopoiskId) sameAs.push(`https://www.kinopoisk.ru/film/${show.kinopoiskId}/`);
+if (show.imdbId) sameAs.push(`https://www.imdb.com/title/${show.imdbId}/`);
+
+const tvLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'TVSeries',
+  name: show.title,
+  alternateName: show.titleOriginal ?? undefined,
+  description: show.description ?? undefined,
+  image: show.poster,
+  url: new URL(canonicalPath, SITE_URL).href,
+  ...(show.kpRating && {
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: show.kpRating,
+      ratingCount: show.kpVotes ?? '1000',
+      bestRating: '10',
+      worstRating: '1',
+    },
+  }),
+  ...(sameAs.length > 0 && {
+    review: {
+      '@type': 'Review',
+      reviewRating: { '@type': 'Rating', ratingValue: show.kpRating, bestRating: '10' },
+    },
+    sameAs,
+  }),
+};
+
+const steps = [
+  { n: 1, text: 'Кликни по serialmood.cc и пройди регистрацию', img: '/pic1.png' },
+  { n: 2, text: 'Подтверди свой E-mail', img: '/pic2.png' },
+  { n: 3, text: 'Подключи Бот телегам и 3 дня используй сервис', img: '/pic4.png' },
+];
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="video.tv_show"
+  ogImage={show.poster}
+  jsonLd={tvLd}
+>
+  <!-- Hero с бэкдропом (LCP) -->
+  <section class="relative min-h-screen flex items-center">
+    {
+      show.backdrop && (
+        <div class="absolute inset-0 overflow-hidden">
+          <img
+            src={show.backdrop}
+            alt=""
+            width="960"
+            height="540"
+            class="w-full h-full object-cover"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/80 to-gray-900/60"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-gray-900/90 to-transparent"></div>
+        </div>
+      )
+    }
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full">
+      <div class="flex flex-col md:flex-row items-center md:items-start space-y-8 md:space-y-0 md:space-x-12">
+        <!-- Постер -->
+        {
+          show.poster && (
+            <div class="flex-shrink-0 animate-slide-up">
+              <div class="w-64 sm:w-72 rounded-2xl overflow-hidden shadow-2xl shadow-black/50 border border-gray-700/50">
+                <div class="relative aspect-[2/3] overflow-hidden">
+                  <img
+                    src={show.poster}
+                    alt={show.title}
+                    width="396"
+                    height="594"
+                    class="w-full h-full object-cover"
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                </div>
+              </div>
+            </div>
+          )
+        }
+
+        <!-- Инфо -->
+        <div class="text-center md:text-left space-y-6 flex-1">
+          <div class="animate-fade-in">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white animate-fade-in">
+              {show.title}
+            </h1>
+            {show.titleOriginal && <p class="text-xl text-gray-400 mt-3 font-medium">{show.titleOriginal}</p>}
+          </div>
+
+          {
+            (kp || imdb) && (
+              <div class="flex items-center justify-center md:justify-start space-x-4 animate-fade-in">
+                {kp && (
+                  <div class="px-4 py-2 bg-orange-500/20 border border-orange-500/50 rounded-lg">
+                    <span class="text-gray-400 text-sm">КиноПоиск:</span>
+                    <span class="text-orange-400 font-bold ml-2">{kp}</span>
+                  </div>
+                )}
+                {imdb && (
+                  <div class="px-4 py-2 bg-yellow-500/20 border border-yellow-500/50 rounded-lg">
+                    <span class="text-gray-400 text-sm">IMDb:</span>
+                    <span class="text-yellow-400 font-bold ml-2">{imdb}</span>
+                  </div>
+                )}
+              </div>
+            )
+          }
+
+          {
+            show.description && (
+              <div class="max-w-3xl animate-fade-in">
+                <p class="text-gray-300 leading-relaxed whitespace-pre-line">{show.description}</p>
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Платформы просмотра -->
+  <section class="py-16 px-4 sm:px-6 lg:px-8 bg-gray-900/95 backdrop-blur-sm relative">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-xl font-bold text-white mb-4">🎬 Смотреть онлайн бесплатно:</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {
+          links.map((l, i) => (
+            <a
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              class={`${l.classes} text-white font-semibold py-3 px-4 rounded-lg text-center transition-all duration-200 hover:scale-105 hover:shadow-lg border-l-4 group animate-slide-up`}
+              style={`animation-delay: ${i * 50}ms`}
+            >
+              <div class="flex items-center justify-center space-x-2">
+                <span class="text-lg" aria-hidden="true">
+                  {l.icon}
+                </span>
+                <span class="group-hover:text-white transition-colors duration-200">{l.name}</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- Инструкция -->
+      <div class="mt-6 p-4 bg-gray-800/50 rounded-lg border border-gray-700">
+        <h3 class="text-lg font-semibold text-primary-400 mb-3">📋 Инструкция serialmood.cc</h3>
+        <ol class="space-y-2 text-gray-300">
+          {
+            steps.map((s) => (
+              <li class="flex items-start space-x-2">
+                <span class="bg-primary-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
+                  {s.n}
+                </span>
+                <span>{s.text}</span>
+                <img
+                  src={s.img}
+                  alt={s.text}
+                  width="120"
+                  height="80"
+                  class="ml-auto w-24 sm:w-28 rounded-md border border-gray-700 object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </li>
+            ))
+          }
+        </ol>
+        <div class="mt-3 text-center text-sm text-gray-400">
+          <p><strong>✅ Все платформы проверены и безопасны</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Назад к каталогу -->
+  <section class="py-8 px-4 sm:px-6 lg:px-8 border-t border-gray-800">
+    <div class="max-w-7xl mx-auto text-center">
+      <a
+        href="/"
+        class="inline-flex items-center space-x-2 text-primary-400 hover:text-primary-300 transition-colors duration-200 font-medium"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        <span>Вернуться к каталогу</span>
+      </a>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://playcinemaru.com/sitemap-index.xml
+
+# Crawl-delay for respectful crawling
+Crawl-delay: 1
+
+# Allow all search engines to index all content
+Disallow: /api/
+Disallow: /admin/
+Disallow: /_astro/
+
+# Allow indexing of all movie and TV show pages
+Allow: /show/
+Allow: /*.html
+Allow: /*.xml

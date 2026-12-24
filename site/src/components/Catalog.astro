@@ -1,0 +1,65 @@
+---
+import Card from './Card.astro';
+import Pagination from './Pagination.astro';
+import { getPage, TOTAL, TOTAL_PAGES, PER_PAGE } from '../data';
+
+interface Props {
+  page: number;
+}
+
+const { page } = Astro.props;
+const items = getPage(page);
+const from = (page - 1) * PER_PAGE + 1;
+const to = Math.min(page * PER_PAGE, TOTAL);
+---
+
+<!-- Hero -->
+<section class="relative py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-br from-primary-900/20 via-transparent to-accent-900/20"></div>
+  <div class="relative max-w-7xl mx-auto text-center">
+    <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 animate-fade-in">
+      <span class="bg-gradient-to-r from-white via-primary-200 to-accent-200 bg-clip-text text-transparent">
+        Смотрите фильмы и сериалы
+      </span>
+      <br />
+      <span class="text-2xl sm:text-3xl lg:text-4xl text-gray-300 font-medium">онлайн бесплатно</span>
+    </h2>
+    <p class="text-xl text-gray-300 max-w-3xl mx-auto mb-8 animate-slide-up">
+      Огромный каталог фильмов и сериалов с возможностью просмотра на разных платформах. Никакой регистрации,
+      никаких подписок - только качественный контент в HD!
+    </p>
+    <div class="flex flex-wrap justify-center gap-4 text-sm text-gray-400 animate-slide-up" style="animation-delay: 200ms">
+      <div class="flex items-center space-x-2">
+        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+        <span>Более {TOTAL} фильмов и сериалов</span>
+      </div>
+      <div class="flex items-center space-x-2">
+        <span class="w-2 h-2 bg-primary-500 rounded-full animate-pulse"></span>
+        <span>HD качество</span>
+      </div>
+      <div class="flex items-center space-x-2">
+        <span class="w-2 h-2 bg-accent-500 rounded-full animate-pulse"></span>
+        <span>Без рекламы</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Сетка -->
+<section class="py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="mb-8 text-center">
+      <h3 class="text-3xl font-bold text-white mb-4">🎬 Популярные фильмы и сериалы</h3>
+      <p class="text-gray-400 max-w-2xl mx-auto">
+        Выберите фильм или сериал из нашего каталога и начните просмотр прямо сейчас на любой из доступных платформ.
+        <span class="block mt-2 text-primary-400"> Страница {page} из {TOTAL_PAGES} ({from}-{to} из {TOTAL} фильмов и сериалов) </span>
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 lg:gap-6">
+      {items.map((show, i) => <Card show={show} delay={(i % PER_PAGE) * 50} />)}
+    </div>
+
+    <Pagination page={page} />
+  </div>
+</section>

@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Catalog from '../components/Catalog.astro';
+import { SITE_NAME, TOTAL_PAGES } from '../data';
+
+const title = `${SITE_NAME} - Смотреть фильмы и сериалы онлайн бесплатно`;
+const description = `Лучший каталог фильмов и сериалов для бесплатного просмотра онлайн. Тысячи фильмов в HD качестве без регистрации. Рейтинги КиноПоиск и IMDb. Страница 1 из ${TOTAL_PAGES}.`;
+---
+
+<Layout title={title} description={description} canonicalPath="/" isHome>
+  <Catalog page={1} />
+</Layout>
