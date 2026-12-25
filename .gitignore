@@ -42,3 +42,8 @@ desktop.ini
 
 # --- Let's Encrypt ---
 .well-known/
+
+# Данные каталога — не коммитить, подкладываются при сборке/деплое
+/site/data.json
+/site/public/shows.json
+/playcinema.ru/public_html/
